@@ -29,6 +29,14 @@ class BookwormCleanupTests(unittest.TestCase):
                     cleanup.main()
                 query.assert_not_called()
 
+    def test_cleanup_finds_standalone_preinstalled_games(self):
+        profile = json.loads((ROOT / 'profiles/debian12.json').read_text())['cleanup']
+        installed = ['aisleriot', 'gnome-sudoku', 'gnome-sudoku-extra', 'gnome-clocks',
+                     'gnome-calendar', 'firefox-esr', 'gnome-control-center', 'supertux']
+        self.assertEqual(cleanup.selection(installed, profile), ['aisleriot', 'gnome-sudoku'])
+        self.assertEqual(cleanup.selection(['gnome-games', *installed], profile),
+                         ['aisleriot', 'gnome-games', 'gnome-sudoku'])
+
     def test_bookworm_desktop_programs_and_meta_packages(self):
         profile = json.loads((ROOT / 'profiles/debian12.json').read_text())
         policy = profile['cleanup']

@@ -1,7 +1,7 @@
 {
   "scope": "Debian 12 amd64 with GNOME 43 and Arch Linux x86_64 modular GNOME desktop workflow",
   "automated_tests": {
-    "passed": 54,
+    "passed": 55,
     "system_operations": "mocked; locale file writes redirected to temporary directory",
     "target_python": "Bookworm Python 3.11; prior Arch Python 3.14 checks are listed separately."
   },
@@ -357,6 +357,9 @@
     "login": "GNOME 43.9 X11 desktop session active, zh_CN.UTF-8. User Themes, Weather v5, Lunar v11, Monitor v8, Dash to Dock v75 and AppIndicator all reported ENABLED.",
     "boot": "Verified a new boot. SSH, NetworkManager, GDM and Docker were active. A fresh systemd user service reached the Docker daemon without sudo.",
     "dock_limit": "The X11 login journal contained a Dash to Dock 75 startup-animation error (docks-ready, SHOWING to SHOWING). The extension was enabled. Manual pointer-edge behavior was not verified. Upstream report: https://github.com/micheleg/dash-to-dock/issues/2262",
-    "published_bootstrap": "The published curl entry detected Bookworm on the target and previewed selected modules."
+    "published_bootstrap": "The published curl entry detected Bookworm on the target and previewed selected modules.",
+    "additional_app_cleanup": {
+      "games": "19 visible games and the gnome-games metapackage removed. A new GNOME application listing contained no game entries."
+    }
   }
 }
