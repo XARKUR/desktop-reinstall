@@ -15,7 +15,8 @@
       "buildx": "0.39.1",
       "non_root_container": "Docker group member built and ran a local scratch image and removed it.",
       "fnm": "1.39.0",
-      "uv": "0.13.7"
+      "uv": "0.13.7",
+      "after_reboot": "A fresh systemd user service reached the active Docker daemon without sudo."
     }
   },
   "historical_trixie": {
