@@ -359,7 +359,8 @@
     "dock_limit": "The X11 login journal contained a Dash to Dock 75 startup-animation error (docks-ready, SHOWING to SHOWING). The extension was enabled. Manual pointer-edge behavior was not verified. Upstream report: https://github.com/micheleg/dash-to-dock/issues/2262",
     "published_bootstrap": "The published curl entry detected Bookworm on the target and previewed selected modules.",
     "additional_app_cleanup": {
-      "games": "19 visible games and the gnome-games metapackage removed. A new GNOME application listing contained no game entries."
+      "games": "19 visible games and the gnome-games metapackage removed. A new GNOME application listing contained no game entries.",
+      "desktop_apps": "Removed Rhythmbox, Transmission GTK, Synaptic, Software & Updates and two dependent Rhythmbox plug-ins. Visible launchers dropped from 24 to 20. apt-get check, dpkg --audit and a simulated package install passed. APT source files retained their checksums."
     }
   }
 }

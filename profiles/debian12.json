@@ -46,6 +46,7 @@
       "lightsoff",
       "malcontent-gui",
       "quadrapassel",
+      "rhythmbox",
       "rygel",
       "rygel-playbin",
       "rygel-tracker",
@@ -53,11 +54,14 @@
       "shotwell",
       "shotwell-common",
       "simple-scan",
+      "software-properties-gtk",
       "swell-foop",
+      "synaptic",
       "tali",
       "totem",
       "totem-common",
       "totem-plugins",
+      "transmission-gtk",
       "vim",
       "vim-common",
       "vim-tiny",
@@ -72,7 +76,9 @@
       "python3-uno",
       "gnome",
       "gnome-core",
-      "task-gnome-desktop"
+      "task-gnome-desktop",
+      "rhythmbox-plugin-cdrecorder",
+      "rhythmbox-plugins"
     ],
     "protect": [
       "gdm3",

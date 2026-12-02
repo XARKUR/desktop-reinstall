@@ -106,7 +106,7 @@ Dock 预设为底部、48 像素图标、智能隐藏，关闭 `require-pressure
 
 想保留某个附带应用，从清理名单移除即可。清理会先模拟 APT 删除，遇到受保护组件、未经允许的连带删除或替换安装时停止；不执行笼统的 `autoremove`。默认移除办公套件、邮件、地图、部分媒体应用、软件商店、Seahorse 管理界面、XTerm 和附带 Vim 等；保留 GNOME Keyring、网络、SSH、日历和时钟。
 
-Debian 12 的清理清单逐项列出 GNOME 预装的 19 个游戏，在只装了部分游戏时也能按名称清理。
+Debian 12 的清理清单逐项列出 GNOME 预装的 19 个游戏，在只装了部分游戏时也能按名称清理。清单也包含 Rhythmbox、Transmission 图形客户端、新立得和「Software & Updates」。清理后可继续用 APT 管理软件包和软件源。
 
 Docker 组具有管理宿主系统的权限，可在公共配置中关闭 `add_user_to_group`。发现已有 Docker 发行版包、containerd 或 runc 冲突时，模块会停止让使用者处理已有容器环境。Docker 从官方稳定源安装可用版本；fnm / uv 使用锁定版本，两份文件中的版本需要同步修改。
 
