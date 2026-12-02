@@ -22,5 +22,5 @@ jobs:
       - name: Read-only module preview
         run: |
           ./install.sh --list
-          ./install.sh --only environment,lunar --skip docker
+          ./install.sh --profile profiles/debian12.json --only environment,lunar --skip docker
           ./install.sh --profile profiles/arch.json

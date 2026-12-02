@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class InstallerTests(unittest.TestCase):
     def setUp(self):
-        self.edition = app.load(ROOT / 'profiles/debian13.json')
+        self.edition = app.load(ROOT / 'profiles/debian12.json')
         self.common = app.load(ROOT / 'profiles/common.json')
 
     def instance(self, selected):
-        return app.Installer(self.edition, self.common, selected, ROOT / 'profiles/debian13.json')
+        return app.Installer(self.edition, self.common, selected, ROOT / 'profiles/debian12.json')
 
     def test_default_and_group_selection_keep_order_and_skip(self):
         self.assertEqual(app.select_modules(self.common), list(app.MODULES))
@@ -33,7 +33,8 @@ class InstallerTests(unittest.TestCase):
             app.select_modules(self.common, 'cleanup', 'cleanup')
 
     def test_default_entry_plan_never_executes_system_commands_or_writes(self):
-        with patch('subprocess.run', side_effect=AssertionError('process')), \
+        with patch.object(app.platform, 'freedesktop_os_release', return_value={'ID': 'debian', 'VERSION_ID': '12'}), \
+             patch('subprocess.run', side_effect=AssertionError('process')), \
              patch('subprocess.check_output', side_effect=AssertionError('query')), \
              patch.object(Path, 'mkdir', side_effect=AssertionError('write')), \
              contextlib.redirect_stdout(io.StringIO()) as output:
@@ -41,14 +42,31 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('仅预览', output.getvalue())
         self.assertIn('cleanup', output.getvalue())
 
-    def test_non_debian_apply_stops_before_writes_or_processes(self):
+    def test_debian_13_apply_stops_before_writes_or_processes(self):
         obj = self.instance(['cleanup'])
         with patch.object(app.os, 'geteuid', return_value=1000), \
-             patch.object(app.platform, 'freedesktop_os_release', return_value={'ID':'debian','VERSION_ID':'12'}), \
+             patch.object(app.platform, 'freedesktop_os_release', return_value={'ID':'debian','VERSION_ID':'13'}), \
              patch.object(Path, 'mkdir', side_effect=AssertionError('write')), \
              patch('subprocess.run', side_effect=AssertionError('process')):
-            with self.assertRaisesRegex(ValueError, 'Debian 13'):
+            with self.assertRaisesRegex(ValueError, 'Debian 12'):
                 obj.apply()
+
+    def test_supported_shell_major_depends_on_the_selected_distribution(self):
+        for profile, release, supported, wrong in [
+            ('debian12', {'ID': 'debian', 'VERSION_ID': '12'}, '43.9', '48.0'),
+            ('arch', {'ID': 'arch'}, '51.1', '43.9'),
+        ]:
+            path = ROOT / 'profiles' / (profile + '.json')
+            obj = app.Installer(app.load(path), self.common, ['tools'], path)
+            obj.environment['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=/fixture/bus'
+            with self.subTest(profile=profile), patch.object(app.os, 'geteuid', return_value=1000), \
+                 patch.object(app.platform, 'machine', return_value='x86_64'), \
+                 patch.object(app.platform, 'freedesktop_os_release', return_value=release), \
+                 patch.object(app.shutil, 'which', return_value='/fixture/tool'), \
+                 patch.object(obj, 'read', side_effect=['GNOME Shell ' + supported, 'GNOME Shell ' + wrong]):
+                obj.preflight()
+                with self.assertRaisesRegex(ValueError, 'GNOME Shell'):
+                    obj.preflight()
 
     def test_project_download_failure_precedes_any_package_mutation(self):
         obj = self.instance(['cleanup', 'weather'])
@@ -115,12 +133,12 @@ class InstallerTests(unittest.TestCase):
         obj = self.instance(['appindicator'])
         uuid = 'ubuntu-appindicators@ubuntu.com'
         def read(args):
-            if args[0] == 'gnome-shell': return 'GNOME Shell 48.7'
+            if args[0] == 'gnome-shell': return 'GNOME Shell 43.9'
             if args[-1] == 'enabled-extensions': return "['lunar-calendar@system.local']"
             return repr([uuid,'another-disabled-extension'])
         with patch.object(obj, 'read', side_effect=read), patch.object(obj, 'ensure_packages'), \
              patch.object(obj, 'setting') as setting, \
-             patch.object(app, 'load', return_value={'uuid':uuid,'shell-version':['48']}):
+             patch.object(app, 'load', return_value={'uuid':uuid,'shell-version':['43']}):
             obj.execute('appindicator')
         values = {call.args[1]:call.args[2] for call in setting.call_args_list}
         self.assertIn('lunar-calendar@system.local', values['enabled-extensions'])

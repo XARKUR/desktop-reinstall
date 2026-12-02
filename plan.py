@@ -23,8 +23,8 @@ def distro_id():
     release = platform.freedesktop_os_release()
     if release.get('ID') == 'arch':
         return 'arch'
-    if release.get('ID') == 'debian' and release.get('VERSION_ID') == '13':
-        return 'debian13'
+    if release.get('ID') == 'debian' and release.get('VERSION_ID') == '12':
+        return 'debian12'
     return None
 
 
@@ -64,7 +64,7 @@ def preview_cleanup(edition):
 
 def main():
     parser = argparse.ArgumentParser(description='查看个人桌面重装计划')
-    parser.add_argument('edition', choices=['debian13', 'arch'])
+    parser.add_argument('edition', choices=['debian12', 'arch'])
     parser.add_argument('--installed', action='store_true', help='在对应系统上比对已安装包并模拟清理')
     args = parser.parse_args()
     edition = load_profile(args.edition)

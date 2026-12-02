@@ -1,15 +1,15 @@
 {
-  "name": "Debian 13 · GNOME",
+  "name": "Debian 12 · GNOME",
   "os_id": "debian",
-  "version_id": "13",
+  "version_id": "12",
   "manager": "apt",
   "cleanup": {
     "name": "minimal",
     "remove_exact": [
+      "cheese",
       "evolution",
       "evolution-common",
       "evolution-ews",
-      "evolution-ews-core",
       "evolution-plugin-bogofilter",
       "evolution-plugin-pstimport",
       "evolution-plugins",
@@ -20,16 +20,13 @@
       "gnome-logs",
       "gnome-maps",
       "gnome-music",
-      "gnome-snapshot",
       "gnome-software",
       "gnome-software-common",
-      "gnome-software-plugin-deb",
-      "gnome-software-plugin-fwupd",
       "gnome-sound-recorder",
-      "gnome-tour",
       "gnome-user-docs",
       "gnome-user-share",
       "gnome-weather",
+      "libreoffice",
       "malcontent-gui",
       "rygel",
       "rygel-playbin",
@@ -41,6 +38,7 @@
       "totem",
       "totem-common",
       "totem-plugins",
+      "vim",
       "vim-common",
       "vim-tiny",
       "xterm",
@@ -79,7 +77,7 @@
       "gnome-calculator",
       "gnome-text-editor",
       "file-roller",
-      "loupe",
+      "eog",
       "evince",
       "pipewire-audio",
       "gjs",
@@ -101,7 +99,17 @@
       "fonts-noto-cjk",
       "gnome-shell-extension-prefs",
       "gnome-shell-extension-dashtodock",
-      "gnome-shell-extension-appindicator"
+      "gnome-shell-extension-appindicator",
+      "libpam-gnome-keyring",
+      "gnome-shell-extensions",
+      "xdg-desktop-portal-gnome",
+      "gvfs-backends",
+      "gvfs-fuse",
+      "network-manager-gnome",
+      "sudo",
+      "task-desktop",
+      "gnome-console",
+      "xwayland"
     ]
   },
   "localization": {
@@ -142,7 +150,7 @@
     "gnome-system-monitor",
     "gnome-disk-utility",
     "file-roller",
-    "loupe",
+    "eog",
     "evince"
   ]
 }

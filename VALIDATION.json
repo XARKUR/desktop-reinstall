@@ -1,9 +1,9 @@
 {
-  "scope": "Debian 13 and Arch Linux x86_64 modular GNOME desktop workflow",
+  "scope": "Debian 12 amd64 with GNOME 43 and Arch Linux x86_64 modular GNOME desktop workflow",
   "automated_tests": {
-    "passed": 53,
+    "passed": 54,
     "system_operations": "mocked; locale file writes redirected to temporary directory",
-    "target_python": "Tests also passed on Arch Python 3.14.10."
+    "target_python": "Bookworm Python 3.11; prior Arch Python 3.14 checks are listed separately."
   },
   "syntax_checks": [
     "all Python parsed",
@@ -15,7 +15,7 @@
     "projects": {
       "gnome-appearance": {
         "repository": "XARKUR/gnome-appearance",
-        "commit": "7ed34d987fa3625b45c7d9417b3d054261eb8c1c",
+        "commit": "9ec37622ac0757cfc5a8370950193ac74ef5949d",
         "includes": [
           "Orchis-Dark",
           "Tela-dark",
@@ -27,7 +27,7 @@
       },
       "Gnome Monitor": {
         "repository": "XARKUR/gnome-monitor",
-        "commit": "2865683c9059d403b3c00f93c1304ff72a3d782f",
+        "commit": "bef604812020a3e76aca0bb09c76fd0955368b39",
         "includes": [
           "顶栏资源监控",
           "AMD / Intel 自动型号识别",
@@ -78,7 +78,7 @@
   "local_installation_executed": false,
   "fresh_debian13_end_to_end_installation_executed": false,
   "limits": [
-    "Archive fetching and tests do not replace installation on a fresh Debian 13 GNOME system."
+    "Prior Debian 13 results are historical. Bookworm GUI, install and repeat checks are recorded separately."
   ],
   "arch_cleanup_preview": {
     "mode": "print-only",
@@ -252,7 +252,7 @@
       "number/name/group selection",
       "cancel/EOF/invalid choices never install",
       "skip constraints",
-      "Debian13/Arch platform detection",
+      "Debian12/Arch platform detection",
       "child receives terminal stdin",
       "unsafe archive paths rejected"
     ],
@@ -285,7 +285,14 @@
     "menu_number": 13,
     "group": "apps",
     "included_in_recommended_profile": true,
-    "debian13": {
+    "arch": {
+      "source": "official package repository",
+      "installed_version": "1.27.0-2",
+      "existing_package_skip_test": "passed",
+      "installed_package_list_unchanged": true
+    },
+    "configuration": "No automatic server/client configuration, pairing, certificate transfer or launch.",
+    "historical_debian13": {
       "source": "Deskflow upstream Trixie x86_64 release",
       "version": "1.27.0.0",
       "sha256": "1f7de2f1fbc68de410339dbdb11ed0e5439bd49bfbfbf66f4467def1c6bb5f96",
@@ -296,13 +303,11 @@
       "installed_package_list_unchanged": true,
       "fresh_install_via_new_module": "not executed"
     },
-    "arch": {
-      "source": "official package repository",
-      "installed_version": "1.27.0-2",
-      "existing_package_skip_test": "passed",
-      "installed_package_list_unchanged": true
-    },
-    "configuration": "No automatic server/client configuration, pairing, certificate transfer or launch."
+    "debian12": {
+      "fresh_install_source": "Flathub stable org.deskflow.deskflow, per user",
+      "flatpak_source_check": "Bookworm Flatpak 1.14.10 resolved the stable application and KDE runtime in an isolated container.",
+      "machine_test": "Existing native Deskflow 1.17.0 detected and preserved; no pairing or input sharing test."
+    }
   },
   "arch_browser_replacement": {
     "result": "READY",
@@ -340,5 +345,14 @@
     "source_commit": "2865683c9059d403b3c00f93c1304ff72a3d782f",
     "checks": "Monitor checks and real Arch PCI sampling passed, including GiB VRAM conversion and isolation from the global SI/IEC preference.",
     "runtime": "Updated Arch disk installation; current session corrected separately; new Shell login pending."
+  },
+  "current_bookworm": {
+    "system": "Debian 12.15 amd64, GNOME Shell 43.9",
+    "cleanup": "47 selected packages and 5 reviewed dependents removed. Repeat simulation found no remaining targets. Calendar, Clocks, EOG and Evince retained.",
+    "desktop": "Orchis-Dark, Tela-dark and Breeze. Dock pressure disabled, US keyboard and IBus libpinyin both configured.",
+    "docker": "Non-root buildx build and container run with the Docker group using a local scratch image, removed after verification. Engine 29.10.1, Compose 5.8.1 and Buildx 0.39.1.",
+    "user_tools": "fnm 1.39.0 and uv 0.13.7 ran on the target.",
+    "deskflow": "Already installed on this machine, see deskflow_module.",
+    "repeat_run": "All 13 selected modules finished in one --apply invocation after the individual installation checks. No cleanup candidates remained. Docker settings were backed up successfully on this repeat."
   }
 }

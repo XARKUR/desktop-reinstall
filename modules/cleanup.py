@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove selected Debian 13 applications. Default: simulation only."""
+"""Remove selected Debian 12 applications. Default: simulation only."""
 import argparse
 import datetime
 import fcntl
@@ -50,23 +50,25 @@ def removal_plan(output, requested, profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='Actually remove packages; requires administrator privileges')
-    parser.add_argument('--profile', type=Path, default=ROOT.parent / 'profiles/debian13.json')
+    parser.add_argument('--profile', type=Path, default=ROOT.parent / 'profiles/debian12.json')
     args = parser.parse_args()
     release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
-    if release.get('ID', '').strip('"') != 'debian' or release.get('VERSION_ID', '').strip('"') != '13':
-        raise RuntimeError('This profile supports Debian 13 only.')
+    if release.get('ID', '').strip('"') != 'debian' or release.get('VERSION_ID', '').strip('"') != '12':
+        raise RuntimeError('This profile supports Debian 12 only.')
     if args.apply and os.geteuid() != 0:
         raise RuntimeError('Actual removal requires administrator privileges. Use sudo python3 cleanup.py --apply.')
+    data = json.loads(args.profile.read_text())
+    if data.get('os_id', 'debian') != 'debian' or data.get('version_id', '12') != '12':
+        raise RuntimeError('The supplied cleanup profile is for a different distribution or release.')
+    profile = data.get('cleanup', data)
     # Only one privileged cleanup may plan and mutate package state at a time.
     lock = None
     if args.apply:
-        lock = Path('/run/lock/debian13-desktop-cleanup.lock').open('a')
+        lock = Path('/run/lock/debian12-desktop-cleanup.lock').open('a')
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Another desktop cleanup is already running.')
-    data = json.loads(args.profile.read_text())
-    profile = data.get('cleanup', data)
     before = installed()
     requested = selection(before, profile)
     if not requested:
@@ -79,7 +81,7 @@ def main():
         print('Simulation only. Protected desktop, network, SSH and application runtimes remain installed.')
         return
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-    report = Path('/var/log/debian13-desktop') / ('cleanup-' + stamp)
+    report = Path('/var/log/debian12-desktop') / ('cleanup-' + stamp)
     report.mkdir(parents=True)
     (report / 'profile.json').write_text(json.dumps(profile, indent=2) + '\n')
     (report / 'installed-before.json').write_text(json.dumps(before, indent=2) + '\n')

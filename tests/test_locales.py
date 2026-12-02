@@ -17,7 +17,7 @@ class LocalesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'etc').mkdir()
-            (root / 'etc/os-release').write_text('ID=debian\nVERSION_ID="13"\n')
+            (root / 'etc/os-release').write_text('ID=debian\nVERSION_ID="12"\n')
             target = root / 'etc/locale.gen'
             original = '# comment\nfr_FR.UTF-8 UTF-8\n# zh_CN.UTF-8 UTF-8\n'
             target.write_text(original)

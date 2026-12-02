@@ -2,7 +2,7 @@
 
 把个人重装流程串成一个入口：清理默认应用 → 中文和输入法 → 基础工具 → 开发环境 → 外观 → 天气与扩展。可以整套执行，也可以只选需要的模块。
 
-Debian 13 和 Arch Linux x86_64 均已接入清理、中文输入、基础工具、开发环境、外观、天气和扩展模块。需要 Python 3、sudo，以及当前用户的管理员权限；安装桌面组件时需要已登录 GNOME，会下载资源的模块需要联网。桌面组件支持已验证的 GNOME 48 / 51；Debian 13 默认是 48。请在自己的桌面终端以普通用户运行，需要管理员权限时才会提示输入密码。
+Debian 12 和 Arch Linux x86_64 均已接入清理、中文输入、基础工具、开发环境、外观、天气和扩展模块。需要 Python 3、sudo，以及当前用户的管理员权限；安装桌面组件时需要已登录 GNOME，会下载资源的模块需要联网。Debian 12 使用系统自带的 GNOME 43，Arch 支持 GNOME 48 / 51。请在自己的桌面终端以普通用户运行，需要管理员权限时才会提示输入密码。
 
 ## 使用
 
@@ -12,7 +12,7 @@ Debian 13 和 Arch Linux x86_64 均已接入清理、中文输入、基础工具
 curl -fsSL https://raw.githubusercontent.com/XARKUR/desktop-reinstall/main/install.sh | sh
 ```
 
-入口自动识别 Debian 13 或 Arch Linux x86_64，下载程序后显示模块菜单，不需要先安装 Git。需要已有 curl、Python 3 和 sudo。
+入口自动识别 Debian 12 或 Arch Linux x86_64，下载程序后显示模块菜单，不需要先安装 Git。需要已有 curl、Python 3 和 sudo。
 
 菜单默认不选任何模块：输入编号切换选择，例如 `1 2 7-10`，也可以输入模块名或分组。`a` 全选，`r` 选择推荐配置，`c` 清空，`p` 只预览，`i` 执行当前选择，`q` 退出。按回车不会自动安装；只有输入 `i` 才开始执行。
 
@@ -32,7 +32,14 @@ cd desktop-reinstall
 curl -fsSL https://raw.githubusercontent.com/XARKUR/desktop-reinstall/main/install.sh | sh -s -- --plan --only environment
 ```
 
-新系统需要联网访问 Debian、GitHub 与 Docker 官方源；本项目不配置网络代理。
+Debian 12 的最小安装可能缺少 curl，或桌面用户尚未获得 sudo 权限。可在 root 登录终端运行下列命令，将 `YOUR_USERNAME` 替换为实际用户名。重新登录桌面后，以普通用户运行上面的安装命令。
+
+```sh
+apt-get update && apt-get install curl sudo
+adduser YOUR_USERNAME sudo
+```
+
+按所选模块，安装程序会访问发行版仓库、GitHub、Docker 官方源或 Flathub。
 
 ```sh
 ./install.sh                       # 查看整套计划
@@ -83,7 +90,7 @@ python3 modules/cleanup-arch.py     # 实际查询当前包并模拟删除
 | `monitor` | Gnome Monitor，资源监控和自动显卡型号识别 |
 | `dock` | Dash to Dock：Debian 系统包、Arch 官方扩展站固定版本；关闭压力触发 |
 | `appindicator` | AppIndicator 托盘扩展，使用发行版实际 UUID |
-| `deskflow` | Deskflow 键鼠共享：Arch 官方包；Debian 13 固定上游 Trixie 包与 SHA256 |
+| `deskflow` | Deskflow 键鼠共享：Arch 官方包；Debian 12 使用 Flathub 稳定版，键鼠共享使用 GNOME on Xorg 会话 |
 
 也可以选择分组：`environment` = Docker / fnm / uv；`apps` = 基础工具 / 天气 / Deskflow；`extensions` = 农历 / 监控 / Dock / 托盘。天气模块自身已经包含日历卡片扩展。Deskflow 在交互菜单中为第 13 项，加入推荐配置；仍需自行勾选或输入 `r`。
 
@@ -93,7 +100,7 @@ Dock 预设为底部、48 像素图标、智能隐藏，关闭 `require-pressure
 
 ## 修改选择
 
-- `profiles/debian13.json`：清理名单、保护名单、中文输入和基础工具包。
+- `profiles/debian12.json`：清理名单、保护名单、中文输入和基础工具包。
 - `profiles/common.json`：默认模块、Docker 选项和四个桌面项目的固定提交。
 - `environment/sources.lock.json`：fnm / uv 版本、官方下载地址和校验值。
 
@@ -126,7 +133,7 @@ Deskflow 的来源、版本与使用说明见 [Deskflow 模块](docs/deskflow.md
 
 已做参数选择、只读预览、失败停止、依赖补齐、清理保护、locale 文件生成、发行版扩展 UUID 和归档路径检查，并通过模拟系统操作测试整套模块调度。四个固定提交的源码已实际下载、解包并核对入口。
 
-**尚未在一台全新 Debian 13 上连续执行整套安装**。Arch 已实际完成 20 个目标包的清理，并核对日历、时钟、包数据库和桌面服务；完整桌面与开发环境的实测范围见 `VALIDATION.json`。此前独立组件的测试记录保留在相应项目及 `environment/VALIDATION.json`。
+Debian 12.15 / GNOME 43.9 测试机已完成 13 个模块的安装流程。首次清理移除 52 个包，保留日历和时钟。普通用户已通过 Docker 容器构建和运行测试。测试机已有原生 Deskflow 1.17.0，本次验证了保留已有安装的分支。Arch 和 Debian 的具体测试记录见 [验证记录](VALIDATION.json)。
 
 开发检查：
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modular Debian 13 / Arch GNOME setup. Default local action: read-only plan."""
+"""Modular Debian 12 / Arch GNOME setup. Default local action: read-only plan."""
 import argparse
 import ast
 import contextlib
@@ -16,7 +16,8 @@ import subprocess
 import sys
 import tempfile
 
-from sources import fetch_project, fetch_extension, fetch_deb
+from plan import distro_id
+from sources import fetch_project, fetch_extension
 
 ROOT = Path(__file__).resolve().parent
 MODULES = {
@@ -41,7 +42,7 @@ PROJECTS = {'appearance': 'gnome-appearance', 'weather': 'Gnome Weather',
 GUI_MODULES = {'tools', 'locale', 'appearance', 'weather', 'lunar', 'monitor', 'dock', 'appindicator'}
 TOOL_PACKAGES = ['gnome-calendar', 'gnome-clocks', 'gnome-tweaks', 'gnome-shell-extension-prefs',
                  'nautilus', 'gnome-terminal', 'gnome-calculator', 'gnome-text-editor',
-                 'gnome-system-monitor', 'gnome-disk-utility', 'file-roller', 'loupe', 'evince']
+                 'gnome-system-monitor', 'gnome-disk-utility', 'file-roller', 'eog', 'evince']
 PROJECT_PACKAGES = {
     'appearance': ['gjs', 'libglib2.0-bin', 'libgtk-3-bin', 'sassc', 'gtk2-engines-murrine', 'gnome-themes-extra'],
     'weather': ['locales', 'fonts-noto-cjk', 'fonts-noto-color-emoji', 'gjs', 'libglib2.0-bin', 'gir1.2-gtk-4.0', 'gir1.2-adw-1',
@@ -119,10 +120,10 @@ class Installer:
         if arch:
             if release.get('ID') != 'arch' or platform.machine() != 'x86_64':
                 raise ValueError('Arch 配置需要在 Arch Linux x86_64 上执行。')
-        elif (release.get('ID') != 'debian' or release.get('VERSION_ID') != '13'
+        elif (release.get('ID') != 'debian' or release.get('VERSION_ID') != '12'
               or platform.machine() != 'x86_64' or self.edition.get('os_id') != 'debian'
-              or self.edition.get('version_id') != '13'):
-            raise ValueError('实际执行适用于 Debian 13 或 Arch Linux x86_64。')
+              or self.edition.get('version_id') != '12'):
+            raise ValueError('实际执行适用于 Debian 12 或 Arch Linux x86_64。')
         for name in (['sudo', 'pacman'] if arch else ['sudo', 'apt-get', 'dpkg-query']):
             if not shutil.which(name):
                 raise ValueError('缺少系统命令：' + name)
@@ -134,8 +135,10 @@ class Installer:
                 self.environment['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + str(bus)
                 self.environment.setdefault('XDG_RUNTIME_DIR', str(bus.parent))
             version = self.read(['gnome-shell', '--version'])
-            if not re.search(r'GNOME Shell\s+(48|51)(?:\.|\s|$)', version):
-                raise ValueError('桌面项目已验证的 Shell 主版本为 48 和 51：' + version.strip())
+            major = re.search(r'GNOME Shell\s+(\d+)', version)
+            supported = ('48', '51') if arch else ('43',)
+            if not major or major.group(1) not in supported:
+                raise ValueError('此桌面配置支持 GNOME Shell ' + ' / '.join(supported) + '，当前为 ' + version.strip())
             if 'appearance' in self.selected:
                 disabled = self.read(['gsettings', 'get', 'org.gnome.shell', 'disable-user-extensions']).strip()
                 if disabled == 'true':
@@ -216,51 +219,26 @@ class Installer:
             major = re.search(r'GNOME Shell\s+(\d+)', self.read(['gnome-shell', '--version'])).group(1)
             self.prepared['dock'] = fetch_extension(config['arch'], config['uuid'], major,
                 Path(temp) / 'dock', cache)
-        if 'deskflow' in self.selected and self.edition.get('os_id') == 'debian':
-            config = self.common['system_apps']['Deskflow']['debian13']
-            if not self.deskflow_satisfied(config):
-                package = fetch_deb(config, Path(temp) / 'deskflow.deb', cache)
-                metadata = [self.read(['dpkg-deb', '--field', package, key]).strip()
-                            for key in ['Package', 'Version', 'Architecture']]
-                if metadata != [config['package'], config['version'], config['architecture']]:
-                    raise ValueError('Deskflow 安装包名称、版本或架构不符。')
-                self.prepared['deskflow'] = package
-
-    def deskflow_satisfied(self, config):
-        query = subprocess.run(['dpkg-query', '-W', '-f=${Version} ${db:Status-Abbrev}', 'deskflow'],
-                               capture_output=True, text=True, env=self.environment)
-        if query.returncode not in (0, 1):
-            raise RuntimeError('无法读取 Deskflow 的安装状态。')
-        fields = query.stdout.split()
-        if query.returncode or len(fields) != 2 or fields[1] not in ('ii', 'hi'):
-            return False
-        comparison = subprocess.run(['dpkg', '--compare-versions', fields[0], 'ge', config['version']],
-                                    capture_output=True, text=True, env=self.environment)
-        if comparison.returncode not in (0, 1):
-            raise RuntimeError('无法比较 Deskflow 版本。')
-        return comparison.returncode == 0
 
     def deskflow(self):
+        config = self.common['system_apps']['Deskflow']
         if self.edition.get('os_id') == 'arch':
-            self.ensure_packages([self.common['system_apps']['Deskflow']['arch']])
+            self.ensure_packages([config['arch']])
             return
-        config = self.common['system_apps']['Deskflow']['debian13']
-        dependencies = config.get('extra_packages', [])
-        if not all(re.fullmatch(r'[a-z0-9][a-z0-9+.-]*', name) for name in dependencies):
-            raise ValueError('Deskflow 依赖包名无效。')
-        if self.deskflow_satisfied(config):
-            self.ensure_packages(dependencies)
-            print('Deskflow 已安装相同或更高版本，保留现有配置。')
+        if shutil.which('deskflow'):
+            print('已找到 Deskflow，继续使用已有安装。')
             return
-        if 'deskflow' not in self.prepared:
-            raise RuntimeError('Deskflow 安装状态在准备后发生变化，请重新运行。')
-        # APT's unprivileged downloader can read its own cache, even with a private HOME.
-        cached = Path('/var/cache/apt/archives') / ('deskflow-' + config['sha256'][:16] + '.deb')
-        self.run(['sudo', 'install', '-D', '-m', '0644', self.prepared['deskflow'], cached])
-        if not self.apt_updated:
-            self.run(['sudo', 'apt-get', 'update'])
-            self.apt_updated = True
-        self.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', '--no-remove', cached, *dependencies])
+        app_id = config['debian12']
+        if app_id != 'org.deskflow.deskflow':
+            raise ValueError('Deskflow 的 Flathub 应用 ID 不符。')
+        self.ensure_packages(['flatpak'])
+        installed = self.read(['flatpak', 'list', '--app', '--columns=application']).splitlines()
+        if app_id in installed:
+            print('已安装 Deskflow Flatpak。')
+            return
+        ref = f'https://dl.flathub.org/repo/appstream/{app_id}.flatpakref'
+        self.run(['flatpak', 'install', '--user', '--assumeyes', '--noninteractive', '--from', ref])
+        print('Debian 12 GNOME 43 共享键鼠时，请在登录界面选择“GNOME on Xorg”。')
 
     def locale(self):
         config = self.edition['localization']
@@ -280,7 +258,7 @@ class Installer:
     def extension(self, module):
         name = 'Dash to Dock' if module == 'dock' else 'AppIndicator and KStatusNotifierItem Support'
         config = self.common['system_extensions'][name]
-        edition = 'arch' if self.edition.get('os_id') == 'arch' else 'debian13'
+        edition = 'arch' if self.edition.get('os_id') == 'arch' else 'debian12'
         uuid = config['uuid']
         if isinstance(uuid, dict):
             uuid = uuid[edition]
@@ -528,7 +506,7 @@ def main(argv=None):
     modes.add_argument('--menu', action='store_true', help='从终端交互选择模块，按 i 才安装')
     parser.add_argument('--only', help='逗号分隔的模块或分组')
     parser.add_argument('--skip', help='从本次选择中排除模块或分组')
-    parser.add_argument('--profile', type=Path, help='配置文件；默认按当前系统选择 Debian 13 / Arch')
+    parser.add_argument('--profile', type=Path, help='配置文件；默认按当前系统选择 Debian 12 / Arch')
     parser.add_argument('--common', type=Path, default=ROOT / 'profiles/common.json')
     args = parser.parse_args(argv)
     if args.list:
@@ -538,7 +516,9 @@ def main(argv=None):
         return 0
     profile = args.profile
     if profile is None:
-        name = 'arch' if platform.freedesktop_os_release().get('ID') == 'arch' else 'debian13'
+        name = distro_id()
+        if name is None:
+            raise ValueError('入口支持 Debian 12 和 Arch。其他系统可用 --profile 显式预览。')
         profile = ROOT / 'profiles' / (name + '.json')
     edition, common = load(profile), load(args.common)
     if args.menu:

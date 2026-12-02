@@ -21,10 +21,10 @@ def main():
         raise RuntimeError('语言生成需要管理员权限。')
     release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
     os_id = release.get('ID', '').strip('"')
-    if os_id not in ('debian', 'arch') or (os_id == 'debian' and release.get('VERSION_ID', '').strip('"') != '13'):
-        raise RuntimeError('此语言模块适用于 Debian 13 或 Arch Linux。')
+    if os_id not in ('debian', 'arch') or (os_id == 'debian' and release.get('VERSION_ID', '').strip('"') != '12'):
+        raise RuntimeError('此语言模块适用于 Debian 12 或 Arch Linux。')
     data = json.loads(args.profile.read_text())
-    if data.get('os_id', os_id) != os_id:
+    if data.get('os_id', os_id) != os_id or (os_id == 'debian' and data.get('version_id', '12') != '12'):
         raise RuntimeError('语言配置与当前发行版不匹配。')
     account = pwd.getpwnam(args.user)
     if account.pw_uid == 0:

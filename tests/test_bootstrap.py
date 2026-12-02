@@ -49,7 +49,7 @@ class BootstrapTests(unittest.TestCase):
         return result,calls,terminal
 
     def test_debian_and_arch_pass_terminal_stdin_to_downloaded_menu(self):
-        for release in [{'ID':'debian','VERSION_ID':'13'},{'ID':'arch'}]:
+        for release in [{'ID':'debian','VERSION_ID':'12'},{'ID':'arch'}]:
             with self.subTest(release=release):
                 result,call,terminal=self.run_bootstrap(release,['--menu'])
                 self.assertEqual(result,7)
@@ -63,15 +63,18 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(call.args[0][-3:],['--plan','--only','lunar'])
 
     def test_wrong_system_and_missing_terminal_reject_before_downloading(self):
-        for release,tty in [({'ID':'debian','VERSION_ID':'12'},True),({'ID':'arch'},False)]:
-            with self.subTest(release=release,tty=tty), \
-                 patch('urllib.request.urlopen',side_effect=AssertionError('network')):
-                with self.assertRaises(ValueError):
-                    # Keep the external network assertion active; no archive can be fetched.
-                    with patch('os.geteuid',return_value=1000), patch('platform.machine',return_value='x86_64'), \
-                         patch('platform.freedesktop_os_release',return_value=release), \
-                         patch('builtins.open',side_effect=OSError('no tty')):
-                        bootstrap(Path('/unused'),['--menu'])
+        cases = [
+            ({'ID': 'debian', 'VERSION_ID': '13'}, ['--plan'], 'Debian 12'),
+            ({'ID': 'arch'}, ['--menu'], '菜单需要终端'),
+        ]
+        for release, arguments, message in cases:
+            with self.subTest(release=release), \
+                 patch('urllib.request.urlopen', side_effect=AssertionError('network')), \
+                 patch('os.geteuid', return_value=1000), patch('platform.machine', return_value='x86_64'), \
+                 patch('platform.freedesktop_os_release', return_value=release), \
+                 patch('builtins.open', side_effect=OSError('no tty')):
+                with self.assertRaisesRegex(ValueError, message):
+                    bootstrap(Path('/unused'), arguments)
 
     def test_archive_traversal_and_links_cannot_launch_installer(self):
         for data in [archive('../escape'),archive('/absolute'),archive('desktop-reinstall-main/link',tarfile.SYMTYPE)]:

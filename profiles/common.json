@@ -21,7 +21,7 @@
   "projects": {
     "gnome-appearance": {
       "repository": "XARKUR/gnome-appearance",
-      "commit": "7ed34d987fa3625b45c7d9417b3d054261eb8c1c",
+      "commit": "9ec37622ac0757cfc5a8370950193ac74ef5949d",
       "includes": [
         "Orchis-Dark",
         "Tela-dark",
@@ -33,7 +33,7 @@
     },
     "Gnome Monitor": {
       "repository": "XARKUR/gnome-monitor",
-      "commit": "2865683c9059d403b3c00f93c1304ff72a3d782f",
+      "commit": "bef604812020a3e76aca0bb09c76fd0955368b39",
       "includes": [
         "顶栏资源监控",
         "AMD / Intel 自动型号识别",
@@ -82,27 +82,18 @@
   },
   "system_apps": {
     "GNOME 扩展": {
-      "debian13": "gnome-shell-extension-prefs",
+      "debian12": "gnome-shell-extension-prefs",
       "arch": "gnome-extensions-app"
     },
     "Deskflow": {
       "arch": "deskflow",
-      "debian13": {
-        "package": "deskflow",
-        "version": "1.27.0.0",
-        "architecture": "amd64",
-        "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-debian-trixie-x86_64.deb",
-        "sha256": "1f7de2f1fbc68de410339dbdb11ed0e5439bd49bfbfbf66f4467def1c6bb5f96",
-        "extra_packages": [
-          "qt6-wayland"
-        ]
-      }
+      "debian12": "org.deskflow.deskflow"
     }
   },
   "system_extensions": {
     "Dash to Dock": {
       "uuid": "dash-to-dock@micxgx.gmail.com",
-      "debian13": "gnome-shell-extension-dashtodock",
+      "debian12": "gnome-shell-extension-dashtodock",
       "arch": {
         "url": "https://extensions.gnome.org/download-extension/dash-to-dock@micxgx.gmail.com.shell-extension.zip?version_tag=76105",
         "sha256": "b05003e79835a35451e94931539ba1977f2a7a93b652a4fc6b7be60a77c18ae1",
@@ -120,10 +111,10 @@
     },
     "AppIndicator and KStatusNotifierItem Support": {
       "uuid": {
-        "debian13": "ubuntu-appindicators@ubuntu.com",
+        "debian12": "ubuntu-appindicators@ubuntu.com",
         "arch": "appindicatorsupport@rgcjonas.gmail.com"
       },
-      "debian13": "gnome-shell-extension-appindicator",
+      "debian12": "gnome-shell-extension-appindicator",
       "arch": "gnome-shell-extension-appindicator"
     }
   },

@@ -38,9 +38,9 @@ def main(root, arguments):
     if os.geteuid() == 0:
         raise ValueError('请以普通桌面用户运行，不要给整条安装命令加 sudo。')
     release = platform.freedesktop_os_release()
-    supported = release.get('ID') == 'arch' or (release.get('ID') == 'debian' and release.get('VERSION_ID') == '13')
+    supported = release.get('ID') == 'arch' or (release.get('ID') == 'debian' and release.get('VERSION_ID') == '12')
     if not supported or platform.machine() != 'x86_64':
-        raise ValueError('支持 Debian 13 或 Arch Linux x86_64。')
+        raise ValueError('支持 Debian 12 或 Arch Linux x86_64。')
     terminal = None
     try:
         terminal = open('/dev/tty', 'r', encoding='utf-8')
@@ -48,7 +48,7 @@ def main(root, arguments):
         if '--menu' in arguments:
             raise ValueError('模块菜单需要终端，请在桌面终端运行这条命令。仅预览可传 --plan。')
     try:
-        print('已识别：' + ('Arch Linux' if release['ID'] == 'arch' else 'Debian 13') + ' x86_64', flush=True)
+        print('已识别：' + ('Arch Linux' if release['ID'] == 'arch' else 'Debian 12') + ' x86_64', flush=True)
         print('正在下载安装程序…', flush=True)
         address = 'https://codeload.github.com/XARKUR/desktop-reinstall/tar.gz/refs/heads/main'
         for attempt in range(3):
